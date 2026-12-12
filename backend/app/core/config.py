@@ -48,6 +48,7 @@ OLLAMA_BASE_URL = (
     or os.getenv("OLLAMA_URL")
     or "http://127.0.0.1:11434"
 ).strip().rstrip("/")
+OLLAMA_FALLBACK_URL = (os.getenv("OLLAMA_FALLBACK_URL") or "").strip().rstrip("/")
 OLLAMA_URL = OLLAMA_BASE_URL  # Backward-compatible alias
 OLLAMA_MODEL = (os.getenv("OLLAMA_MODEL") or "llama3.2:3b").strip() or "llama3.2:3b"
 OLLAMA_NUM_CTX = _read_int_env("OLLAMA_NUM_CTX", 2048)

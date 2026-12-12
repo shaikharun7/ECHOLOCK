@@ -235,69 +235,85 @@ def _format_ollama_error(base_url: str, exc: Exception) -> str:
     return f"Ollama unavailable at {base_url} ({exc})."
 
 
+def _candidate_ollama_urls() -> list[str]:
+    """Return ordered list of valid Ollama base URLs (primary, then optional fallback)."""
+    urls: list[str] = []
+    for raw in (cfg.OLLAMA_BASE_URL, cfg.OLLAMA_FALLBACK_URL):
+        u = (raw or "").strip().rstrip("/")
+        if u.startswith(("http://", "https://")) and u not in urls:
+            urls.append(u)
+    return urls
+
+
 def get_ollama_status(model: str | None = None) -> dict:
     """Check configured Ollama availability and list installed models."""
     default_model = cfg.OLLAMA_MODEL
     target_model = (model or default_model).strip() or default_model
-    base_url = (cfg.OLLAMA_BASE_URL or "").strip().rstrip("/")
-    if not base_url.startswith(("http://", "https://")):
+    primary_url = (cfg.OLLAMA_BASE_URL or "").strip().rstrip("/")
+    candidates = _candidate_ollama_urls()
+    if not candidates:
         return {
             "available": False,
-            "url": base_url,
+            "url": primary_url,
             "default_model": default_model,
             "active_model": target_model,
             "model_ready": False,
             "installed_models": [],
             "error": "OLLAMA_BASE_URL must start with http:// or https://.",
         }
-    try:
-        with httpx.Client(timeout=_ollama_timeout(cfg.OLLAMA_STATUS_TIMEOUT), trust_env=False) as client:
-            resp = client.get(f"{base_url}/api/tags")
-            resp.raise_for_status()
-            payload = resp.json()
-            if not isinstance(payload, dict):
-                raise ValueError("Invalid JSON object returned by /api/tags")
-            models = [
-                m.get("name") or m.get("model")
-                for m in payload.get("models", [])
-                if isinstance(m, dict) and (m.get("name") or m.get("model"))
-            ]
-        return {
-            "available": True,
-            "url": base_url,
-            "default_model": default_model,
-            "active_model": target_model,
-            "model_ready": _model_matches(target_model, models),
-            "installed_models": models,
-            "error": None,
-        }
-    except Exception as exc:
-        return {
-            "available": False,
-            "url": base_url,
-            "default_model": default_model,
-            "active_model": target_model,
-            "model_ready": False,
-            "installed_models": [],
-            "error": _format_ollama_error(base_url, exc),
-        }
+
+    errors: list[str] = []
+    for base_url in candidates:
+        try:
+            with httpx.Client(timeout=_ollama_timeout(cfg.OLLAMA_STATUS_TIMEOUT), trust_env=False) as client:
+                resp = client.get(f"{base_url}/api/tags")
+                resp.raise_for_status()
+                payload = resp.json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Invalid JSON object returned by /api/tags")
+                models = [
+                    m.get("name") or m.get("model")
+                    for m in payload.get("models", [])
+                    if isinstance(m, dict) and (m.get("name") or m.get("model"))
+                ]
+            return {
+                "available": True,
+                "url": base_url,
+                "default_model": default_model,
+                "active_model": target_model,
+                "model_ready": _model_matches(target_model, models),
+                "installed_models": models,
+                "error": None,
+            }
+        except Exception as exc:
+            errors.append(_format_ollama_error(base_url, exc))
+
+    return {
+        "available": False,
+        "url": primary_url,
+        "default_model": default_model,
+        "active_model": target_model,
+        "model_ready": False,
+        "installed_models": [],
+        "error": errors[0] if errors else "Ollama unavailable.",
+    }
 
 
 def prewarm_ollama_model(model: str | None = None) -> bool:
     """Preload the default Ollama model into memory so the first query has no cold-load delay."""
     selected_model = (model or cfg.OLLAMA_MODEL).strip() or cfg.OLLAMA_MODEL
-    base_url = (cfg.OLLAMA_BASE_URL or "").strip().rstrip("/")
-    if not base_url.startswith(("http://", "https://")):
-        return False
-    try:
-        with httpx.Client(timeout=_ollama_timeout(cfg.OLLAMA_PREWARM_TIMEOUT), trust_env=False) as client:
-            resp = client.post(
-                f"{base_url}/api/generate",
-                json={"model": selected_model, "keep_alive": cfg.OLLAMA_KEEP_ALIVE},
-            )
-            return resp.status_code == 200
-    except Exception:
-        return False
+    for base_url in _candidate_ollama_urls():
+        try:
+            with httpx.Client(timeout=_ollama_timeout(cfg.OLLAMA_PREWARM_TIMEOUT), trust_env=False) as client:
+                resp = client.post(
+                    f"{base_url}/api/generate",
+                    json={"model": selected_model, "keep_alive": cfg.OLLAMA_KEEP_ALIVE},
+                )
+                if resp.status_code == 200:
+                    return True
+        except Exception:
+            continue
+    return False
 
 
 def call_ollama(
@@ -309,37 +325,42 @@ def call_ollama(
 ) -> tuple[str | None, str | None]:
     """Call configured Ollama /api/generate. Returns (response_text, error_message)."""
     selected_model = (model or cfg.OLLAMA_MODEL).strip() or cfg.OLLAMA_MODEL
-    base_url = (cfg.OLLAMA_BASE_URL or "").strip().rstrip("/")
-    if not base_url.startswith(("http://", "https://")):
+    candidates = _candidate_ollama_urls()
+    if not candidates:
         return None, "OLLAMA_BASE_URL is not configured cleanly. Falling back to deterministic hybrid retrieval."
-    try:
-        with httpx.Client(timeout=_ollama_timeout(cfg.OLLAMA_TIMEOUT), trust_env=False) as client:
-            resp = client.post(
-                f"{base_url}/api/generate",
-                json={
-                    "model": selected_model,
-                    "system": system,
-                    "prompt": prompt,
-                    "stream": False,
-                    "keep_alive": cfg.OLLAMA_KEEP_ALIVE,
-                    "options": {
-                        "temperature": 0.1,
-                        "num_ctx": num_ctx or cfg.OLLAMA_NUM_CTX,
-                        "num_predict": max_tokens or cfg.OLLAMA_NUM_PREDICT,
+
+    errors: list[str] = []
+    for base_url in candidates:
+        try:
+            with httpx.Client(timeout=_ollama_timeout(cfg.OLLAMA_TIMEOUT), trust_env=False) as client:
+                resp = client.post(
+                    f"{base_url}/api/generate",
+                    json={
+                        "model": selected_model,
+                        "system": system,
+                        "prompt": prompt,
+                        "stream": False,
+                        "keep_alive": cfg.OLLAMA_KEEP_ALIVE,
+                        "options": {
+                            "temperature": 0.1,
+                            "num_ctx": num_ctx or cfg.OLLAMA_NUM_CTX,
+                            "num_predict": max_tokens or cfg.OLLAMA_NUM_PREDICT,
+                        },
                     },
-                },
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            if not isinstance(payload, dict):
-                raise ValueError("Invalid JSON object returned by /api/generate")
-            text = str(payload.get("response") or "").strip()
-            if not text:
-                return None, f"Ollama returned an empty response for '{selected_model}'. Falling back to deterministic hybrid retrieval."
-            return text, None
-    except Exception as exc:
-        err = _format_ollama_error(base_url, exc)
-        return None, f"{err} Falling back to deterministic hybrid retrieval."
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Invalid JSON object returned by /api/generate")
+                text = str(payload.get("response") or "").strip()
+                if not text:
+                    errors.append(f"Ollama returned an empty response for '{selected_model}'.")
+                    continue
+                return text, None
+        except Exception as exc:
+            errors.append(_format_ollama_error(base_url, exc))
+
+    return None, f"{errors[0] if errors else 'Ollama unavailable.'} Falling back to deterministic hybrid retrieval."
 
 
 def _build_deterministic_answer(query: str, evidence: list[dict]) -> str:

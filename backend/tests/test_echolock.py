@@ -351,6 +351,7 @@ def test_env_ollama_base_url_and_tunnel_failure_handling(tmp_path, monkeypatch):
     monkeypatch.setenv("ECHOLOCK_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("ECHOLOCK_DB_PATH", str(tmp_path / "env_test.db"))
     monkeypatch.setenv("OLLAMA_BASE_URL", "https://expired-tunnel.trycloudflare.com/")
+    monkeypatch.setenv("OLLAMA_FALLBACK_URL", "")
     monkeypatch.setenv("OLLAMA_MODEL", "llama3.2:3b")
     monkeypatch.setenv("OLLAMA_STATUS_TIMEOUT", "4.0")
     monkeypatch.setenv("OLLAMA_TIMEOUT", "15.0")
@@ -429,3 +430,52 @@ def test_lightweight_embeddings_fallback_and_dot_product(monkeypatch):
     v0 = np.frombuffer(blobs[0], dtype=np.float32)
     v1 = np.frombuffer(blobs[1], dtype=np.float32)
     assert float(np.dot(q, v0)) > float(np.dot(q, v1))
+
+
+def test_ollama_fallback_url_used_when_primary_unreachable(monkeypatch):
+    import app.core.config as cfg
+    import app.intelligence.rag as rag_mod
+
+    monkeypatch.setattr(cfg, "OLLAMA_BASE_URL", "https://expired-primary.trycloudflare.com")
+    monkeypatch.setattr(cfg, "OLLAMA_FALLBACK_URL", "http://127.0.0.1:11434")
+    monkeypatch.setattr(cfg, "OLLAMA_MODEL", "llama3.2:3b")
+
+    class Resp:
+        def __init__(self, status_code, data):
+            self.status_code = status_code
+            self._data = data
+            self.text = json.dumps(data)
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._data
+
+    class FallbackClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url):
+            if "expired-primary" in url:
+                raise rag_mod.httpx.ConnectError("[Errno 11001] getaddrinfo failed")
+            return Resp(200, {"models": [{"name": "llama3.2:3b"}]})
+
+        def post(self, url, json=None):
+            if "expired-primary" in url:
+                raise rag_mod.httpx.ConnectError("[Errno 11001] getaddrinfo failed")
+            return Resp(200, {"response": "Fallback OK [Event #1]"})
+
+    monkeypatch.setattr(rag_mod.httpx, "Client", FallbackClient)
+    st = rag_mod.get_ollama_status()
+    assert st["available"] is True
+    assert st["url"] == "http://127.0.0.1:11434"
+    txt, err = rag_mod.call_ollama("Test prompt")
+    assert txt == "Fallback OK [Event #1]"
+    assert err is None
