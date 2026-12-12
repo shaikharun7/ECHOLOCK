@@ -24,7 +24,10 @@ def get_ocr_engine():
 
 def run_ocr_on_bytes(img_bytes: bytes) -> str:
     """Extract text lines from an image buffer using local RapidOCR."""
-    ocr = get_ocr_engine()
+    try:
+        ocr = get_ocr_engine()
+    except ImportError:
+        return ""
     result, _ = ocr(img_bytes)
     if not result:
         return ""

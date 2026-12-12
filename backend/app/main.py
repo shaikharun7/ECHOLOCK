@@ -43,7 +43,10 @@ _PROCESSING_LOCK = threading.Lock()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     if not os.getenv("PYTEST_CURRENT_TEST"):
-        threading.Thread(target=prewarm_embedding_model, daemon=True).start()
+        is_render = os.getenv("RENDER", "").strip().lower() in {"1", "true", "yes"}
+        disable_prewarm = os.getenv("ECHOLOCK_DISABLE_PREWARM", "").strip().lower() in {"1", "true", "yes"}
+        if not (is_render or disable_prewarm):
+            threading.Thread(target=prewarm_embedding_model, daemon=True).start()
         threading.Thread(target=prewarm_ollama_model, daemon=True).start()
     yield
 

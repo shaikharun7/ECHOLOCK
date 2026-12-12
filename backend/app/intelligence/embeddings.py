@@ -1,4 +1,6 @@
+import hashlib
 import os
+import re
 import sqlite3
 import threading
 import numpy as np
@@ -8,6 +10,41 @@ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 _MODEL = None
 _MODEL_LOCK = threading.Lock()
 EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
+EMBEDDING_DIM = 384
+
+
+def _use_lightweight_embeddings() -> bool:
+    """Use low-RAM deterministic feature-hashing vectors when running on Render or explicitly enabled."""
+    override = os.getenv("ECHOLOCK_LIGHTWEIGHT_EMBEDDINGS", "").strip().lower()
+    if override in {"1", "true", "yes"}:
+        return True
+    if override in {"0", "false", "no"}:
+        return False
+    return os.getenv("RENDER", "").strip().lower() in {"1", "true", "yes"}
+
+
+def _fallback_encode_vector(text: str, dim: int = EMBEDDING_DIM) -> np.ndarray:
+    """Deterministic L2-normalized signed token/trigram hashing vector (zero torch RAM overhead)."""
+    vec = np.zeros(dim, dtype=np.float32)
+    cleaned = re.sub(r"\s+", " ", str(text or "").lower()).strip()
+    if not cleaned:
+        return vec
+    tokens = re.findall(r"\w+", cleaned)
+    features: list[str] = list(tokens)
+    for tok in tokens:
+        if len(tok) >= 3:
+            for i in range(len(tok) - 2):
+                features.append(tok[i : i + 3])
+    for feat in features:
+        digest = hashlib.blake2b(feat.encode("utf-8"), digest_size=8).digest()
+        val = int.from_bytes(digest, "little")
+        idx = val % dim
+        sign = 1.0 if ((val >> 8) & 1) else -1.0
+        vec[idx] += sign
+    norm = float(np.linalg.norm(vec))
+    if norm > 0.0:
+        vec /= norm
+    return vec
 
 
 def get_embedding_model():
@@ -29,6 +66,8 @@ def get_embedding_model():
 
 def prewarm_embedding_model() -> bool:
     """Warm up the embedding model in memory so first evidence processing is instant."""
+    if _use_lightweight_embeddings():
+        return True
     try:
         get_embedding_model()
         return True
@@ -40,7 +79,6 @@ def encode_texts(texts: list[str], batch_size: int = 64) -> list[bytes]:
     """Encode a batch of strings into L2-normalized float32 byte blobs (deduplicating identical strings)."""
     if not texts:
         return []
-    model = get_embedding_model()
     unique_texts: list[str] = []
     index_by_text: dict[str, int] = {}
     mapping: list[int] = []
@@ -52,21 +90,36 @@ def encode_texts(texts: list[str], batch_size: int = 64) -> list[bytes]:
             unique_texts.append(txt)
         mapping.append(idx)
 
-    vectors = model.encode(
-        unique_texts,
-        batch_size=batch_size,
-        normalize_embeddings=True,
-        show_progress_bar=False,
-    )
+    vectors = None
+    if not _use_lightweight_embeddings():
+        try:
+            model = get_embedding_model()
+            vectors = model.encode(
+                unique_texts,
+                batch_size=batch_size,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+        except ImportError:
+            vectors = None
+
+    if vectors is None:
+        vectors = [_fallback_encode_vector(txt) for txt in unique_texts]
+
     unique_blobs = [np.asarray(vec, dtype=np.float32).tobytes() for vec in vectors]
     return [unique_blobs[idx] for idx in mapping]
 
 
 def encode_query(query: str) -> np.ndarray:
     """Encode a single query string into an L2-normalized float32 vector."""
-    model = get_embedding_model()
-    vec = model.encode([query], normalize_embeddings=True, show_progress_bar=False)[0]
-    return np.asarray(vec, dtype=np.float32)
+    if not _use_lightweight_embeddings():
+        try:
+            model = get_embedding_model()
+            vec = model.encode([query], normalize_embeddings=True, show_progress_bar=False)[0]
+            return np.asarray(vec, dtype=np.float32)
+        except ImportError:
+            pass
+    return _fallback_encode_vector(query)
 
 
 def store_embedding_blobs(

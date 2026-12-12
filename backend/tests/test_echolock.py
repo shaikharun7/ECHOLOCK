@@ -414,3 +414,18 @@ def test_single_origin_frontend_and_api_serving(client):
     health = client.get("/api/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
+
+
+def test_lightweight_embeddings_fallback_and_dot_product(monkeypatch):
+    import numpy as np
+    import app.intelligence.embeddings as emb
+
+    monkeypatch.setenv("RENDER", "true")
+    assert emb._use_lightweight_embeddings() is True
+    blobs = emb.encode_texts(["powershell encodedcommand bypass", "unrelated login record"])
+    assert len(blobs) == 2
+    q = emb.encode_query("powershell bypass")
+    assert q.shape == (emb.EMBEDDING_DIM,)
+    v0 = np.frombuffer(blobs[0], dtype=np.float32)
+    v1 = np.frombuffer(blobs[1], dtype=np.float32)
+    assert float(np.dot(q, v0)) > float(np.dot(q, v1))
