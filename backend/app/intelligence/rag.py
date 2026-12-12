@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sqlite3
 import httpx
@@ -245,22 +246,135 @@ def _candidate_ollama_urls() -> list[str]:
     return urls
 
 
-def get_ollama_status(model: str | None = None) -> dict:
-    """Check configured Ollama availability and list installed models."""
-    default_model = cfg.OLLAMA_MODEL
-    target_model = (model or default_model).strip() or default_model
-    primary_url = (cfg.OLLAMA_BASE_URL or "").strip().rstrip("/")
-    candidates = _candidate_ollama_urls()
-    if not candidates:
+def _get_cloud_llm_config() -> tuple[str, str, str, str] | None:
+    """Return (provider, base_url, api_key, default_model) if a cloud LLM key is configured."""
+    api_key = (cfg.LLM_API_KEY or "").strip()
+    if not api_key:
+        return None
+    provider = (cfg.LLM_PROVIDER or "").strip().lower()
+    custom_base = (cfg.LLM_BASE_URL or "").strip().rstrip("/")
+    custom_model = (cfg.LLM_MODEL or "").strip()
+
+    if custom_base:
+        return (provider or "openai_compat", custom_base, api_key, custom_model or "llama-3.1-8b-instant")
+    if provider == "groq" or (not provider and (os.getenv("GROQ_API_KEY") or api_key.startswith("gsk_"))):
+        return ("groq", "https://api.groq.com/openai/v1", api_key, custom_model or "llama-3.1-8b-instant")
+    if provider == "gemini" or (not provider and (os.getenv("GEMINI_API_KEY") or api_key.startswith("AIza"))):
+        return (
+            "gemini",
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+            api_key,
+            custom_model or "gemini-2.0-flash",
+        )
+    return (provider or "openai", "https://api.openai.com/v1", api_key, custom_model or "gpt-4o-mini")
+
+
+def _get_cloud_llm_status(model: str | None = None) -> dict | None:
+    """Verify configured OpenAI-compatible Cloud LLM endpoint and return assistant status."""
+    cloud = _get_cloud_llm_config()
+    if not cloud:
+        return None
+    provider, base_url, api_key, default_model = cloud
+    requested = (model or "").strip()
+    target_model = (
+        requested if (requested and requested != cfg.OLLAMA_MODEL) else default_model
+    )
+    try:
+        with httpx.Client(
+            timeout=_ollama_timeout(cfg.OLLAMA_STATUS_TIMEOUT),
+            trust_env=False,
+            headers={"Authorization": f"Bearer {api_key}"},
+        ) as client:
+            resp = client.get(f"{base_url}/models")
+            resp.raise_for_status()
+            payload = resp.json()
+            raw_models = payload.get("data", []) if isinstance(payload, dict) else []
+            models = [
+                str(m.get("id")).strip()
+                for m in raw_models
+                if isinstance(m, dict) and m.get("id")
+            ]
+        if default_model not in models:
+            models.insert(0, default_model)
+        else:
+            models = [default_model] + [m for m in models if m != default_model]
+        return {
+            "available": True,
+            "provider": provider,
+            "url": base_url,
+            "default_model": default_model,
+            "active_model": target_model,
+            "model_ready": True,
+            "installed_models": models[:25],
+            "error": None,
+        }
+    except Exception as exc:
         return {
             "available": False,
-            "url": primary_url,
+            "provider": provider,
+            "url": base_url,
             "default_model": default_model,
             "active_model": target_model,
             "model_ready": False,
             "installed_models": [],
-            "error": "OLLAMA_BASE_URL must start with http:// or https://.",
+            "error": f"Cloud LLM ({provider}) error: {_format_ollama_error(base_url, exc)}",
         }
+
+
+def _call_cloud_llm(
+    prompt: str,
+    system: str,
+    model: str | None = None,
+    max_tokens: int | None = None,
+) -> tuple[str | None, str | None, str | None]:
+    """Call OpenAI-compatible Cloud LLM /chat/completions. Returns (text, model_used, error)."""
+    cloud = _get_cloud_llm_config()
+    if not cloud:
+        return None, None, "Cloud LLM not configured."
+    provider, base_url, api_key, default_model = cloud
+    requested = (model or "").strip()
+    selected_model = (
+        requested if (requested and requested != cfg.OLLAMA_MODEL) else default_model
+    )
+    try:
+        with httpx.Client(
+            timeout=_ollama_timeout(cfg.OLLAMA_TIMEOUT),
+            trust_env=False,
+            headers={"Authorization": f"Bearer {api_key}"},
+        ) as client:
+            resp = client.post(
+                f"{base_url}/chat/completions",
+                json={
+                    "model": selected_model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "temperature": 0.1,
+                    "max_tokens": max_tokens or cfg.OLLAMA_NUM_PREDICT,
+                },
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            choices = payload.get("choices") if isinstance(payload, dict) else None
+            text = ""
+            if isinstance(choices, list) and choices:
+                msg = choices[0].get("message") if isinstance(choices[0], dict) else None
+                if isinstance(msg, dict):
+                    text = str(msg.get("content") or "").strip()
+            if not text:
+                return None, None, f"Cloud LLM ({provider}) returned an empty response for '{selected_model}'."
+            return text, selected_model, None
+    except Exception as exc:
+        return None, None, f"Cloud LLM ({provider}) failed: {_format_ollama_error(base_url, exc)}"
+
+
+def get_ollama_status(model: str | None = None) -> dict:
+    """Check configured Ollama availability (or optional Cloud LLM fallback) and list models."""
+    default_model = cfg.OLLAMA_MODEL
+    target_model = (model or default_model).strip() or default_model
+    primary_url = (cfg.OLLAMA_BASE_URL or "").strip().rstrip("/")
+    candidates = _candidate_ollama_urls()
 
     errors: list[str] = []
     for base_url in candidates:
@@ -278,6 +392,7 @@ def get_ollama_status(model: str | None = None) -> dict:
                 ]
             return {
                 "available": True,
+                "provider": "ollama",
                 "url": base_url,
                 "default_model": default_model,
                 "active_model": target_model,
@@ -288,8 +403,25 @@ def get_ollama_status(model: str | None = None) -> dict:
         except Exception as exc:
             errors.append(_format_ollama_error(base_url, exc))
 
+    cloud_status = _get_cloud_llm_status(model=model)
+    if cloud_status:
+        return cloud_status
+
+    if not candidates:
+        return {
+            "available": False,
+            "provider": "none",
+            "url": primary_url,
+            "default_model": default_model,
+            "active_model": target_model,
+            "model_ready": False,
+            "installed_models": [],
+            "error": "No OLLAMA_BASE_URL or Cloud LLM API key (GROQ_API_KEY / GEMINI_API_KEY) is configured.",
+        }
+
     return {
         "available": False,
+        "provider": "ollama",
         "url": primary_url,
         "default_model": default_model,
         "active_model": target_model,
@@ -323,11 +455,9 @@ def call_ollama(
     max_tokens: int | None = None,
     num_ctx: int | None = None,
 ) -> tuple[str | None, str | None]:
-    """Call configured Ollama /api/generate. Returns (response_text, error_message)."""
+    """Call configured Ollama /api/generate (or Cloud LLM fallback). Returns (response_text, error_message)."""
     selected_model = (model or cfg.OLLAMA_MODEL).strip() or cfg.OLLAMA_MODEL
     candidates = _candidate_ollama_urls()
-    if not candidates:
-        return None, "OLLAMA_BASE_URL is not configured cleanly. Falling back to deterministic hybrid retrieval."
 
     errors: list[str] = []
     for base_url in candidates:
@@ -360,7 +490,18 @@ def call_ollama(
         except Exception as exc:
             errors.append(_format_ollama_error(base_url, exc))
 
-    return None, f"{errors[0] if errors else 'Ollama unavailable.'} Falling back to deterministic hybrid retrieval."
+    if _get_cloud_llm_config():
+        text, _cloud_model, cloud_err = _call_cloud_llm(
+            prompt, system=system, model=model, max_tokens=max_tokens
+        )
+        if text:
+            return text, None
+        if cloud_err:
+            errors.append(cloud_err)
+
+    if not candidates and not errors:
+        return None, "No Ollama endpoint or Cloud LLM key configured. Falling back to deterministic hybrid retrieval."
+    return None, f"{errors[0] if errors else 'LLM unavailable.'} Falling back to deterministic hybrid retrieval."
 
 
 def _build_deterministic_answer(query: str, evidence: list[dict]) -> str:

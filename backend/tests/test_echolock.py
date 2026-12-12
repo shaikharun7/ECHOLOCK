@@ -479,3 +479,71 @@ def test_ollama_fallback_url_used_when_primary_unreachable(monkeypatch):
     txt, err = rag_mod.call_ollama("Test prompt")
     assert txt == "Fallback OK [Event #1]"
     assert err is None
+
+
+def test_cloud_llm_fallback_and_render_default_url(tmp_path, monkeypatch):
+    import app.core.config as cfg
+    import app.core.database as db
+    import app.intelligence.rag as rag_mod
+    import app.main as main_mod
+
+    monkeypatch.setenv("ECHOLOCK_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("ECHOLOCK_DB_PATH", str(tmp_path / "cloud_test.db"))
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "")
+    monkeypatch.setenv("OLLAMA_URL", "")
+    monkeypatch.setenv("OLLAMA_FALLBACK_URL", "")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_dummy_key")
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+
+    importlib.reload(cfg)
+    importlib.reload(db)
+    importlib.reload(main_mod)
+    db.init_db()
+    test_client = TestClient(main_mod.app)
+
+    assert cfg.IS_RENDER is True
+    assert cfg.OLLAMA_BASE_URL == ""
+
+    class CloudResp:
+        def __init__(self, payload):
+            self._payload = payload
+            self.text = json.dumps(payload)
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._payload
+
+    class CloudClient:
+        def __init__(self, *args, **kwargs):
+            self.headers = kwargs.get("headers") or {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url):
+            assert self.headers.get("Authorization") == "Bearer gsk_test_dummy_key"
+            assert url == "https://api.groq.com/openai/v1/models"
+            return CloudResp({"data": [{"id": "llama-3.1-8b-instant"}]})
+
+        def post(self, url, json=None):
+            assert url == "https://api.groq.com/openai/v1/chat/completions"
+            assert json["model"] == "llama-3.1-8b-instant"
+            return CloudResp({"choices": [{"message": {"content": "Groq answer [Event #1]"}}]})
+
+    monkeypatch.setattr(rag_mod.httpx, "Client", CloudClient)
+    st = test_client.get("/api/assistant/status").json()
+    assert st["available"] is True
+    assert st["provider"] == "groq"
+    assert st["default_model"] == "llama-3.1-8b-instant"
+    txt, err = rag_mod.call_ollama("Test prompt")
+    assert txt == "Groq answer [Event #1]"
+    assert err is None

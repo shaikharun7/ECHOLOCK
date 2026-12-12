@@ -9,16 +9,16 @@ const PAGE_SIZE = 200;
 const DENSE_THRESHOLD = 180;
 
 const ENTITY_TYPES = [
-  { key: "source", label: "source:", laneTitle: "EVIDENCE SOURCES", laneOrder: 0, color: "#10b981", glow: "rgba(16, 185, 129, 0.30)" },
-  { key: "host", label: "host:", laneTitle: "HOSTS / LOCATIONS", laneOrder: 1, color: "#94a3b8", glow: "rgba(148, 163, 184, 0.28)" },
-  { key: "user", label: "user:", laneTitle: "USERS / ACTORS", laneOrder: 2, color: "#60a5fa", glow: "rgba(96, 165, 250, 0.32)" },
-  { key: "ip", label: "ip:", laneTitle: "IPs / PROCESSES", laneOrder: 3, color: "#f59e0b", glow: "rgba(245, 158, 11, 0.30)" },
-  { key: "process", label: "process:", laneTitle: "IPs / PROCESSES", laneOrder: 3, color: "#f87171", glow: "rgba(248, 113, 113, 0.28)" },
+  { key: "source", label: "source:", laneTitle: "EVIDENCE SOURCES", laneOrder: 0, color: "#16a34a", glow: "rgba(22, 163, 74, 0.22)" },
+  { key: "host", label: "host:", laneTitle: "HOSTS / LOCATIONS", laneOrder: 1, color: "#4480f8", glow: "rgba(68, 128, 248, 0.24)" },
+  { key: "user", label: "user:", laneTitle: "USERS / ACTORS", laneOrder: 2, color: "#701c0e", glow: "rgba(112, 28, 14, 0.22)" },
+  { key: "ip", label: "ip:", laneTitle: "IPs / PROCESSES", laneOrder: 3, color: "#f59e0b", glow: "rgba(245, 158, 11, 0.26)" },
+  { key: "process", label: "process:", laneTitle: "IPs / PROCESSES", laneOrder: 3, color: "#dc2626", glow: "rgba(220, 38, 38, 0.22)" },
 ];
 
 const LEGEND_ORDER = ["user", "host", "source", "ip", "process"];
 const TYPE_STYLE_MAP = new Map(ENTITY_TYPES.map((t) => [t.key, t]));
-const DEFAULT_STYLE = { key: "other", label: "other", laneTitle: "OTHER ENTITIES", laneOrder: 3, color: "#7e8591", glow: "rgba(126, 133, 145, 0.25)" };
+const DEFAULT_STYLE = { key: "other", label: "other", laneTitle: "OTHER ENTITIES", laneOrder: 3, color: "#6e6e73", glow: "rgba(110, 110, 115, 0.20)" };
 
 let activeController = null;
 
@@ -655,7 +655,7 @@ function renderInspector(container, fullModel) {
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div style="min-width:0;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="badge" style="color:${style.color}; border-color:${style.color}; background:rgba(15,23,42,0.7);">${esc(node.prefix)}</span>
+              <span class="badge" style="color:${style.color}; border-color:${style.color}; background:var(--color-surface);">${esc(node.prefix)}</span>
               <span class="badge badge-ok">Case DB Verified</span>
             </div>
             <div class="mono" style="font-size:14px; font-weight:700; color:var(--text-primary); margin-top:6px; word-break:break-word;">${esc(node.id)}</div>
@@ -926,13 +926,13 @@ function mountCanvasGraph(container, fullModel) {
   wrap.innerHTML = `
     <canvas id="echolockGraphCanvas" class="graph-canvas"></canvas>
     <div class="graph-controls-overlay">
-      <div class="segmented" style="background:rgba(8,13,23,0.92);">
+      <div class="segmented">
         <button type="button" class="seg-btn ${state.graphLayoutMode === "structure" ? "active" : ""}" data-layout-mode="structure" style="padding:3px 8px; font-size:11.5px;">Structure</button>
         <button type="button" class="seg-btn ${state.graphLayoutMode === "force" ? "active" : ""}" data-layout-mode="force" style="padding:3px 8px; font-size:11.5px;">Force</button>
       </div>
       ${
         isDense
-          ? `<select id="graphHubSelect" class="select select-inline" style="padding:4px 7px; font-size:11.5px; background:rgba(8,13,23,0.92);" title="Scope for large graph">
+          ? `<select id="graphHubSelect" class="select select-inline" style="padding:4px 7px; font-size:11.5px;" title="Scope for large graph">
               <option value="100" ${state.graphHubLimit === 100 ? "selected" : ""}>Top 100 Hubs</option>
               <option value="220" ${state.graphHubLimit === 220 ? "selected" : ""}>Top 220 Hubs</option>
               <option value="0" ${state.graphHubLimit === 0 ? "selected" : ""}>All (${fullModel.nodes.length})</option>
@@ -1121,17 +1121,17 @@ function mountCanvasGraph(container, fullModel) {
       const laneW = laneHeaders.length <= 2 ? 290 : 238;
 
       for (const lh of laneHeaders) {
-        ctx.fillStyle = "rgba(22, 24, 29, 0.55)";
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.fillStyle = "rgba(245, 245, 247, 0.90)";
+        ctx.strokeStyle = "#d2d2d7";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(lh.x - laneW / 2, minY, laneW, Math.max(90, maxY - minY), 8);
+        ctx.roundRect(lh.x - laneW / 2, minY, laneW, Math.max(90, maxY - minY), 10);
         ctx.fill();
         ctx.stroke();
 
         const titleText = `${lh.title} (${lh.count})`;
         ctx.font = "700 10px ui-monospace, Consolas, monospace";
-        ctx.fillStyle = "#8b929e";
+        ctx.fillStyle = "#6e6e73";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         ctx.fillText(titleText, lh.x, lh.topY + 12);
@@ -1160,13 +1160,13 @@ function mountCanvasGraph(container, fullModel) {
       }
 
       if (isActive) {
-        ctx.strokeStyle = e.hasMitreAlert ? "rgba(239, 68, 68, 0.92)" : "rgba(96, 165, 250, 0.90)";
+        ctx.strokeStyle = e.hasMitreAlert ? "rgba(220, 38, 38, 0.92)" : "rgba(68, 128, 248, 0.92)";
         ctx.lineWidth = e.lineWidth + 1.2 / transform.scale;
       } else if (hasFocus) {
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.strokeStyle = "rgba(110, 110, 115, 0.16)";
         ctx.lineWidth = Math.max(0.8, e.lineWidth * 0.75);
       } else {
-        ctx.strokeStyle = e.hasMitreAlert ? "rgba(239, 68, 68, 0.45)" : "rgba(148, 163, 184, 0.28)";
+        ctx.strokeStyle = e.hasMitreAlert ? "rgba(220, 38, 38, 0.48)" : "rgba(110, 110, 115, 0.36)";
         ctx.lineWidth = e.lineWidth;
       }
       ctx.stroke();
@@ -1177,14 +1177,14 @@ function mountCanvasGraph(container, fullModel) {
         const badgeTxt = `${e.sharedCount} ev`;
         ctx.font = "700 10.5px ui-monospace, Consolas, monospace";
         const tw = ctx.measureText(badgeTxt).width + 10;
-        ctx.fillStyle = "#0e131f";
-        ctx.strokeStyle = "#60a5fa";
-        ctx.lineWidth = 1.2;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#4480f8";
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 4);
+        ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 6);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#eceef2";
+        ctx.fillStyle = "#1d1d1f";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(badgeTxt, mx, my);
@@ -1217,10 +1217,10 @@ function mountCanvasGraph(container, fullModel) {
 
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = isSelected || isHovered ? style.color : `${style.color}38`;
+      ctx.fillStyle = isSelected || isHovered ? style.color : `${style.color}24`;
       ctx.fill();
-      ctx.lineWidth = isSelected ? 2.6 : isHovered || isNeighbor || isDirectSearchMatch ? 2 : 1.5;
-      ctx.strokeStyle = isSelected ? "#f3f4f6" : n.hasMitreAlert ? "#bd5252" : style.color;
+      ctx.lineWidth = isSelected ? 2.6 : isHovered || isNeighbor || isDirectSearchMatch ? 2 : 1.6;
+      ctx.strokeStyle = isSelected ? "#1d1d1f" : n.hasMitreAlert ? "#dc2626" : style.color;
       ctx.stroke();
 
       if (showAllLabels || isSelected || isHovered || isNeighbor || isDirectSearchMatch) {
@@ -1235,18 +1235,18 @@ function mountCanvasGraph(container, fullModel) {
           const tx = n.x + n.r + 7;
           const ty = n.y;
           const tw = ctx.measureText(text).width;
-          ctx.fillStyle = "rgba(11, 12, 15, 0.88)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
           ctx.fillRect(tx - 3, ty - fontSize / 2 - 2, tw + 6, fontSize + 4);
-          ctx.fillStyle = isSelected || isHovered ? "#ffffff" : "#d8dde6";
+          ctx.fillStyle = isSelected || isHovered ? "#1d1d1f" : "#3a3a3c";
           ctx.fillText(text, tx, ty);
         } else {
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
           const ty = n.y + n.r + 5;
           const tw = ctx.measureText(text).width;
-          ctx.fillStyle = "rgba(11, 12, 15, 0.85)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
           ctx.fillRect(n.x - tw / 2 - 4, ty - 1, tw + 8, fontSize + 4);
-          ctx.fillStyle = isSelected || isHovered ? "#ffffff" : "#c2c8d1";
+          ctx.fillStyle = isSelected || isHovered ? "#1d1d1f" : "#3a3a3c";
           ctx.fillText(text, n.x, ty);
         }
       }
@@ -1497,7 +1497,7 @@ function renderTableMode(container, fullModel) {
   const slice = filteredEdges.slice(start, start + PAGE_SIZE);
 
   host.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-bottom:1px solid var(--glass-border-br); background:rgba(8,13,23,0.4);">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-bottom:1px solid var(--border-color); background:var(--color-surface);">
       <span class="muted tabular" style="font-size:12px;">
         ${filteredEdges.length > PAGE_SIZE ? `Showing ${start + 1}–${Math.min(start + slice.length, filteredEdges.length)} of ${filteredEdges.length} edges` : `${filteredEdges.length} co-occurrence edge${filteredEdges.length === 1 ? "" : "s"}`}
       </span>

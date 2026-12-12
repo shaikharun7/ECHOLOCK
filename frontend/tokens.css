@@ -1,169 +1,168 @@
-/* ECHOLOCK | Tactile Forensic Glass — Design Tokens & Utility Surfaces */
+/* ECHOLOCK | CodeXr UI — Design Tokens & Utility Components (Zero Backend Changes) */
 
 :root {
-  /* Deep Slate-Obsidian Canvas & Frosted Translucent Glass Layers */
-  --bg-canvas: #090d16;
-  --bg-glass-rail: rgba(14, 19, 31, 0.72);
-  --bg-glass-card: rgba(18, 25, 40, 0.66);
-  --bg-glass-elevated: rgba(25, 34, 54, 0.76);
-  --bg-glass-overlay: rgba(15, 21, 34, 0.88);
-  --bg-recessed: rgba(7, 10, 18, 0.78);
-  --bg-plaque: linear-gradient(180deg, rgba(42, 52, 71, 0.76) 0%, rgba(20, 27, 41, 0.88) 100%);
+  /* CodeXr UI Core Color Palette */
+  --color-primary: #701c0e;
+  --color-primary-60: #bf4530;
+  --color-primary-40: #f2705a;
+  --color-secondary: #1d1d1f;
+  --color-tertiary: #4480f8;
+  --color-neutral: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-on-surface: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-border: #d2d2d7;
+  --color-accent-warm: #f59e0b;
+  --color-success: #16a34a;
+  --color-error: #dc2626;
 
-  /* Specular 1px Glass Borders (Catch light top/left, soften bottom/right) */
-  --glass-border-tl: rgba(255, 255, 255, 0.18);
-  --glass-border-br: rgba(255, 255, 255, 0.05);
-  --seam-divider: rgba(255, 255, 255, 0.10);
-  --seam-shadow: rgba(0, 0, 0, 0.45);
+  /* Semantic Surface & Text Mapping */
+  --bg-canvas: var(--color-neutral);
+  --bg-surface: var(--color-surface);
+  --bg-card: var(--color-neutral);
+  --bg-elevated: var(--color-surface);
+  --bg-overlay: rgba(255, 255, 255, 0.96);
+  --bg-recessed: var(--color-surface);
+  --bg-plaque: var(--color-surface);
+
+  --border-color: var(--color-border);
+  --glass-border-tl: var(--color-border);
+  --glass-border-br: var(--color-border);
+  --seam-divider: #e5e5ea;
+  --seam-shadow: rgba(29, 29, 31, 0.06);
 
   /* Typography */
-  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-script: "Caveat", "Segoe Print", cursive;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --text-primary: #f3f5f8;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-primary: var(--color-on-surface);
+  --text-secondary: #3a3a3c;
+  --text-muted: var(--color-muted);
+  --text-dim: #86868b;
 
-  /* Tactile Machined Accents */
-  --accent-primary: #60a5fa;
-  --accent-strong: #93c5fd;
-  --btn-primary-grad: linear-gradient(180deg, #4b83c3 0%, #2e5d96 100%);
-  --btn-secondary-grad: linear-gradient(180deg, rgba(44, 54, 74, 0.88) 0%, rgba(26, 33, 47, 0.92) 100%);
+  /* Brand & Status Accents */
+  --accent-primary: var(--color-primary);
+  --accent-strong: var(--color-tertiary);
+  --accent-warm: var(--color-accent-warm);
 
-  /* Physical LED Indicators (Emerald, Amber, Crimson) */
-  --led-ok: #10b981;
-  --led-ok-glow: rgba(16, 185, 129, 0.52);
-  --ok-bg: rgba(16, 185, 129, 0.12);
-  --ok-border: rgba(16, 185, 129, 0.34);
+  --led-ok: var(--color-success);
+  --led-ok-glow: rgba(22, 163, 74, 0.25);
+  --ok-bg: rgba(22, 163, 74, 0.09);
+  --ok-border: rgba(22, 163, 74, 0.28);
 
-  --led-warn: #f59e0b;
-  --led-warn-glow: rgba(245, 158, 11, 0.50);
-  --warn-bg: rgba(245, 158, 11, 0.12);
+  --led-warn: var(--color-accent-warm);
+  --led-warn-glow: rgba(245, 158, 11, 0.28);
+  --warn-bg: rgba(245, 158, 11, 0.11);
   --warn-border: rgba(245, 158, 11, 0.34);
 
-  --led-danger: #ef4444;
-  --led-danger-glow: rgba(239, 68, 68, 0.55);
-  --danger-bg: rgba(239, 68, 68, 0.13);
-  --danger-border: rgba(239, 68, 68, 0.35);
+  --led-danger: var(--color-error);
+  --led-danger-glow: rgba(220, 38, 38, 0.28);
+  --danger-bg: rgba(220, 38, 38, 0.09);
+  --danger-border: rgba(220, 38, 38, 0.28);
 
-  --led-neutral: #94a3b8;
-  --neutral-bg: rgba(148, 163, 184, 0.12);
-  --neutral-border: rgba(255, 255, 255, 0.14);
+  --led-neutral: var(--color-muted);
+  --neutral-bg: var(--color-surface);
+  --neutral-border: var(--color-border);
 
-  /* Strict 8px Spacing Grid */
-  --sp-1: 4px;
+  /* CodeXr Spacing & Radii */
+  --sp-xs: 6px;
+  --sp-1: 6px;
   --sp-2: 8px;
   --sp-3: 12px;
+  --sp-sm: 16px;
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 24px;
+  --sp-md: 32px;
   --sp-8: 32px;
+  --sp-lg: 40px;
+  --sp-xl: 56px;
+  --sp-section: 96px;
+  --container-max: 1200px;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
 
-  /* Frosted Blur & Layered Skeuomorphic Shadows */
-  --glass-blur: blur(16px) saturate(140%);
-  --shadow-glass:
-    0 4px 12px rgba(0, 0, 0, 0.28),
-    0 16px 36px rgba(0, 0, 0, 0.32);
-  --shadow-glass-hover:
-    0 8px 18px rgba(0, 0, 0, 0.36),
-    0 20px 42px rgba(0, 0, 0, 0.38);
+  /* Glossy Highlight & Subtle Elevation */
+  --shadow-card: 0 2px 10px rgba(29, 29, 31, 0.04);
+  --shadow-card-hover: 0 12px 26px rgba(29, 29, 31, 0.08);
+  --shadow-featured:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 28px rgba(68, 128, 248, 0.22);
   --shadow-primary-btn:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.48),
-    0 1px 0 rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 12px rgba(112, 28, 14, 0.22);
+  --shadow-primary-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 8px 18px rgba(242, 112, 90, 0.34);
   --shadow-secondary-btn:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 2px 4px rgba(0, 0, 0, 0.42);
-  --shadow-pressed:
-    inset 0 2px 4px rgba(0, 0, 0, 0.55),
-    0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-recessed:
-    inset 0 2px 5px rgba(0, 0, 0, 0.65),
-    0 1px 0 rgba(255, 255, 255, 0.10);
+    inset 0 1px 0 rgba(255, 255, 255, 0.80),
+    0 1px 2px rgba(29, 29, 31, 0.05);
+  --shadow-pressed: inset 0 2px 4px rgba(29, 29, 31, 0.16);
+  --shadow-recessed: inset 0 1px 2px rgba(29, 29, 31, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(68, 128, 248, 0.20);
 
-  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-ui: 180ms;
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-ui: 160ms;
 }
 
-/* Frosted Glass Utility Layer */
-.glass-panel {
-  background: var(--bg-glass-card);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-top: 1px solid var(--glass-border-tl);
-  border-left: 1px solid var(--glass-border-tl);
-  border-bottom: 1px solid var(--glass-border-br);
-  border-right: 1px solid var(--glass-border-br);
-  box-shadow: var(--shadow-glass);
+.script-note {
+  font-family: var(--font-script);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-primary-60);
+  letter-spacing: 0;
 }
 
-/* Recessed / Debossed Input Utility */
-.recessed-field {
-  background: var(--bg-recessed);
-  border-top: 1px solid rgba(0, 0, 0, 0.55);
-  border-left: 1px solid rgba(0, 0, 0, 0.50);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--shadow-recessed);
-}
-
-/* Physical Glowing LED Dots */
+/* Status Indicators */
 .hw-led,
 .status-dot {
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   flex-shrink: 0;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85) 0%, var(--led-color, var(--led-neutral)) 62%);
-  box-shadow:
-    inset 0 0.5px 1px rgba(0, 0, 0, 0.60),
-    0 0 0 1.5px rgba(0, 0, 0, 0.50),
-    0 0 8px var(--led-glow, transparent);
+  background: var(--led-color, var(--led-neutral));
+  box-shadow: 0 0 0 2px var(--led-ring, rgba(110, 110, 115, 0.14));
 }
 
 .hw-led.ok,
 .hw-led.online,
 .status-dot.online {
-  --led-color: var(--led-ok);
-  --led-glow: var(--led-ok-glow);
+  --led-color: var(--color-success);
+  --led-ring: rgba(22, 163, 74, 0.20);
 }
 
 .hw-led.warn,
 .hw-led.local,
 .status-dot.local {
-  --led-color: var(--led-warn);
-  --led-glow: var(--led-warn-glow);
+  --led-color: var(--color-accent-warm);
+  --led-ring: rgba(245, 158, 11, 0.24);
 }
 
 .hw-led.fail,
 .hw-led.offline,
 .status-dot.offline {
-  --led-color: var(--led-danger);
-  --led-glow: var(--led-danger-glow);
+  --led-color: var(--color-error);
+  --led-ring: rgba(220, 38, 38, 0.20);
 }
 
-/* Digital Seal (SHA-256) Precision-Machined Security Plaque */
+/* Digital Seal (SHA-256) Clean Plaque */
 .sha-plaque {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
   padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-plaque);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.45);
-  border-right: 1px solid rgba(0, 0, 0, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 2px 6px rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   max-width: 100%;
 }
 
@@ -171,8 +170,8 @@
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.35;
-  letter-spacing: 0.02em;
-  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
   word-break: break-all;
 }
 
@@ -181,23 +180,21 @@
   align-items: center;
   justify-content: center;
   padding: 4px 7px;
-  border-radius: 5px;
-  background: var(--btn-secondary-grad);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.50);
-  border-right: 1px solid rgba(0, 0, 0, 0.40);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-secondary-btn);
-  color: var(--text-secondary);
+  color: var(--color-on-surface);
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform var(--dur-ui) var(--ease-tactile),
-    box-shadow var(--dur-ui) var(--ease-tactile),
-    color var(--dur-ui) var(--ease-tactile);
+  transition: transform var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui),
+    color var(--dur-ui) var(--ease-ui);
 }
 
 .sha-plaque-copy:hover {
-  color: #ffffff;
+  border-color: var(--color-primary-60);
+  color: var(--color-primary);
 }
 
 .sha-plaque-copy:active {
@@ -205,55 +202,46 @@
   box-shadow: var(--shadow-pressed);
 }
 
-/* Tactile Engraved MITRE Technique Pill */
+/* MITRE Technique Pill */
 .mitre-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
-  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #dbeafe;
-  background: rgba(11, 16, 28, 0.85);
-  border-top: 1px solid rgba(0, 0, 0, 0.55);
-  border-left: 1px solid rgba(0, 0, 0, 0.50);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.72);
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
-/* Layered Frosted MITRE Alert Card */
+/* MITRE Alert Card List */
 .mitre-alert-list {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding: var(--sp-5);
+  padding: var(--sp-6);
 }
 
 .mitre-alert-card {
-  background: rgba(23, 31, 49, 0.72);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
-  border-right: 1px solid rgba(0, 0, 0, 0.30);
-  border-radius: var(--radius-md);
-  padding: var(--sp-5);
-  box-shadow: var(--shadow-glass);
+  background: var(--color-neutral);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  transition: transform var(--dur-ui) var(--ease-tactile),
-    box-shadow var(--dur-ui) var(--ease-tactile),
-    border-color var(--dur-ui) var(--ease-tactile);
+  transition: transform var(--dur-ui) var(--ease-ui),
+    box-shadow var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui);
 }
 
 .mitre-alert-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-glass-hover);
-  border-top-color: rgba(255, 255, 255, 0.24);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-primary-60);
 }

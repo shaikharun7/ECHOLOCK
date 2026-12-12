@@ -36,7 +36,7 @@ export function renderOverviewView(container) {
 
   container.innerHTML = `
     <div class="kpi-grid">
-      <div class="kpi-card">
+      <div class="kpi-card featured">
         <div class="kpi-label">Active Investigations</div>
         <div class="kpi-value">${state.cases.length}</div>
         <div class="kpi-sub">${activeCase ? `Scoped to Case #${activeCase.id}` : "Global forensic workspace"}</div>
@@ -168,7 +168,7 @@ export function renderOverviewView(container) {
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title-wrap">
-              <h3 class="panel-title">Quick Launch</h3>
+              <h3 class="panel-title">Quick Launch <span class="script-note" style="margin-left:4px;">fast jump</span></h3>
               <p class="panel-subtitle">Jump directly to any forensic workflow</p>
             </div>
           </div>

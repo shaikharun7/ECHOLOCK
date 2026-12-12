@@ -171,19 +171,20 @@ export function renderAssistantView(container) {
     : `<option value="${esc(st.default_model || "")}">${esc(st.default_model ? `${st.default_model} (not pulled)` : "No configured model")}</option>`;
 
   const statusHint = st.error || (st.url ? `Endpoint: ${st.url}` : "");
-  let statusBannerHtml = `<span class="badge badge-neutral">Checking Ollama...</span>`;
+  const providerLabel = st.provider && st.provider !== "ollama" ? st.provider.toUpperCase() : "Ollama";
+  let statusBannerHtml = `<span class="badge badge-neutral">Checking LLM...</span>`;
   let offlineDiagHtml = "";
   if (st.checked) {
     if (st.available && st.model_ready) {
-      statusBannerHtml = `<span class="badge badge-ok" title="${esc(statusHint)}">Ollama: ${esc(state.selectedModel)}</span>`;
+      statusBannerHtml = `<span class="badge badge-ok" title="${esc(statusHint)}">${esc(providerLabel)}: ${esc(state.selectedModel)}</span>`;
     } else if (st.available) {
       statusBannerHtml = `<span class="badge badge-warn" title="${esc(statusHint)}">Model Not Pulled</span>`;
     } else {
       statusBannerHtml = `<span class="badge badge-neutral" title="${esc(statusHint)}">Offline (Deterministic RRF)</span>`;
       offlineDiagHtml = `
         <div class="status-banner info" style="flex-direction:column; align-items:flex-start; gap:4px; font-size:12px;">
-          <div><b>Ollama Endpoint Unreachable:</b> ${esc(st.error || `Cannot connect to ${st.url || "configured OLLAMA_BASE_URL"}`)}</div>
-          <div class="muted">Assistant search &amp; case summaries continue automatically in <b>Deterministic Hybrid RRF</b> mode. To enable Ollama on Render, tunnel your local/Kaggle Ollama with <code>cloudflared tunnel --url http://localhost:11434 --http-host-header="localhost:11434"</code> (or run <code>start_ollama_tunnel_for_render.bat</code>) and set that HTTPS URL as <code>OLLAMA_BASE_URL</code> in Render &rarr; Environment.</div>
+          <div><b>LLM Endpoint Offline:</b> ${esc(st.error || `Cannot connect to ${st.url || "configured endpoint"}`)}</div>
+          <div class="muted">Search &amp; case summaries continue automatically in <b>Deterministic Hybrid RRF</b> mode. For a <b>permanent zero-.bat fix on Render</b>, add a free <code>GROQ_API_KEY</code> or <code>GEMINI_API_KEY</code> in Render &rarr; Environment (or set a permanent Cloudflare Named Tunnel as <code>OLLAMA_BASE_URL</code>).</div>
         </div>`;
     }
   }

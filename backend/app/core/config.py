@@ -43,10 +43,13 @@ ALLOWED_EXTENSIONS = {
 MAX_FILE_BYTES = 200 * 1024 * 1024  # 200 MB (streamed in chunks)
 UPLOAD_CHUNK_SIZE = 1024 * 1024     # 1 MB chunks
 
+IS_RENDER = os.getenv("RENDER", "").strip().lower() in {"1", "true", "yes"}
+_DEFAULT_OLLAMA_URL = "" if IS_RENDER else "http://127.0.0.1:11434"
+
 OLLAMA_BASE_URL = (
     os.getenv("OLLAMA_BASE_URL")
     or os.getenv("OLLAMA_URL")
-    or "http://127.0.0.1:11434"
+    or _DEFAULT_OLLAMA_URL
 ).strip().rstrip("/")
 OLLAMA_FALLBACK_URL = (os.getenv("OLLAMA_FALLBACK_URL") or "").strip().rstrip("/")
 OLLAMA_URL = OLLAMA_BASE_URL  # Backward-compatible alias
@@ -57,3 +60,15 @@ OLLAMA_KEEP_ALIVE = os.getenv("OLLAMA_KEEP_ALIVE", "30m").strip() or "30m"
 OLLAMA_STATUS_TIMEOUT = _read_float_env("OLLAMA_STATUS_TIMEOUT", 10.0)
 OLLAMA_PREWARM_TIMEOUT = _read_float_env("OLLAMA_PREWARM_TIMEOUT", 30.0)
 OLLAMA_TIMEOUT = _read_float_env("OLLAMA_TIMEOUT", 120.0)
+
+# Optional Always-On Cloud LLM fallback (Groq, Gemini OpenAI endpoint, or OpenAI-compatible)
+LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "").strip().lower()
+LLM_API_KEY = (
+    os.getenv("LLM_API_KEY")
+    or os.getenv("GROQ_API_KEY")
+    or os.getenv("GEMINI_API_KEY")
+    or os.getenv("OPENAI_API_KEY")
+    or ""
+).strip()
+LLM_BASE_URL = (os.getenv("LLM_BASE_URL") or "").strip().rstrip("/")
+LLM_MODEL = (os.getenv("LLM_MODEL") or "").strip()
