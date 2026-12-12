@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>ECHOLOCK | Evidence Intelligence</title>
+  <link rel="stylesheet" href="./styles.css?v=14" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Workspace Navigation">
+      <div class="brand">
+        <div class="mark">E</div>
+        <div class="brand-text">
+          <b>ECHOLOCK</b>
+          <small>FORENSIC INTELLIGENCE</small>
+        </div>
+      </div>
+
+      <div class="workspace-label">WORKSPACE</div>
+
+      <nav class="nav-list" aria-label="Workspace Sections">
+        <button type="button" class="nav active" data-page="overview">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          </span>
+          <span class="nav-label">Overview</span>
+        </button>
+        <button type="button" class="nav" data-page="cases">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span class="nav-label">Investigations</span>
+        </button>
+        <button type="button" class="nav" data-page="evidence">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </span>
+          <span class="nav-label">Evidence vault</span>
+        </button>
+        <button type="button" class="nav" data-page="timeline">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          </span>
+          <span class="nav-label">Timeline</span>
+        </button>
+        <button type="button" class="nav" data-page="findings">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </span>
+          <span class="nav-label">Findings</span>
+        </button>
+        <button type="button" class="nav" data-page="graph">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8.2" y1="7" x2="15.8" y2="7"/><line x1="7.2" y1="8.2" x2="10.8" y2="15.8"/><line x1="16.8" y1="8.2" x2="13.2" y2="15.8"/></svg>
+          </span>
+          <span class="nav-label">Relationship graph</span>
+        </button>
+        <button type="button" class="nav" data-page="assistant">
+          <span class="nav-glyph" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span class="nav-label">Evidence assistant</span>
+        </button>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="node-status-row">
+          <span id="nodeDot" class="status-dot"></span>
+          <span id="nodeLabel" class="node-label">LOCAL ANALYSIS NODE</span>
+        </div>
+        <small class="version-tag">v1.0.0 · Prototype</small>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div class="header-left">
+          <button type="button" class="btn ghost mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
+          <div class="header-title-block">
+            <div class="eyebrow">DIGITAL FORENSICS / WORKSPACE</div>
+            <div class="title-row">
+              <h1 id="pageTitle">Investigation overview</h1>
+              <span id="activeCaseBadge" class="case-pill" hidden></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <span id="apiStatus" class="secure"><span class="hw-led"></span><span>CHECKING API</span></span>
+          <div id="exportActions" class="export-actions" hidden>
+            <button type="button" class="btn secondary btn-sm" id="headerExportCsv">Export CSV</button>
+            <button type="button" class="btn secondary btn-sm" id="headerExportPdf">PDF Report</button>
+          </div>
+          <button type="button" class="btn primary" id="newCase">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New investigation</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="content" class="content" aria-live="polite"></section>
+
+      <footer class="app-footer">
+        ECHOLOCK · Evidence-led investigation · Automated indicators require analyst verification
+      </footer>
+    </main>
+  </div>
+
+  <!-- Slide-Over Forensic Inspector Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Forensic Inspector">
+    <div id="drawerPanel" class="drawer-panel"></div>
+  </div>
+
+  <!-- Modal Dialog Host -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Dialog">
+    <div id="modalPanel" class="modal-panel"></div>
+  </div>
+
+  <!-- Global Toast Banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js?v=14"></script>
+</body>
+</html>

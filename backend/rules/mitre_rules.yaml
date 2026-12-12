@@ -1,0 +1,42 @@
+rules:
+  - rule_id: RULE-001
+    title: Potential Log Clearing Activity
+    severity: high
+    mitre_id: T1070.001
+    description: Detects commands commonly used to wipe Windows Event Logs or Linux /var/log files.
+    pattern: "(wevtutil\\s+cl|clear-eventlog|auditpol.*clear|rm\\s+-rf\\s+/var/log)"
+
+  - rule_id: RULE-002
+    title: Encoded or Obfuscated Script Execution
+    severity: high
+    mitre_id: T1059.001
+    description: Detects PowerShell execution policy bypass, encoded commands, or inline base64 decoding.
+    pattern: "(powershell.*(-enc|-encodedcommand|-ep\\s+bypass|\\biex\\b)|base64\\s+-d)"
+
+  - rule_id: RULE-003
+    title: Potential Credential Access
+    severity: critical
+    mitre_id: T1003
+    description: Detects references to LSASS memory dumping, NTDS.dit, SAM hives, or Mimikatz tooling.
+    pattern: "(lsass|mimikatz|ntds\\.dit|procdump|sam\\s+hive|sekurlsa)"
+
+  - rule_id: RULE-004
+    title: Archive or Data Staging
+    severity: medium
+    mitre_id: T1560
+    description: Detects command-line archiving or staging of files prior to potential exfiltration.
+    pattern: "(compress-archive|\\b7z\\b\\s+a|\\btar\\b\\s+-c|staging|\\.zip)"
+
+  - rule_id: RULE-005
+    title: Remote Execution Indicator
+    severity: medium
+    mitre_id: T1021
+    description: Detects lateral movement or remote execution tools such as PsExec, WinRM, WMIC, or SSH root logins.
+    pattern: "(psexec|winrm|wmic\\s+/node|invoke-command|mstsc|ssh\\s+root@)"
+
+  - rule_id: RULE-006
+    title: Scheduled Task or Persistence Indicator
+    severity: medium
+    mitre_id: T1053
+    description: Detects creation of scheduled tasks, cron jobs, or Run-key registry persistence.
+    pattern: "(schtasks\\s+/create|register-scheduledtask|crontab\\s+-e|currentversion\\\\run)"

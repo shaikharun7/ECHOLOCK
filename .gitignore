@@ -1,0 +1,69 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node / JS dependencies (if ever added)
+node_modules/
+
+# Environment variables & local config (keep .env.example template tracked)
+.env
+.env.*
+!.env.example
+
+# Secret keys, certificates & credentials
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.secret
+*.secrets
+.secrets/
+secrets/
+*secret*
+*credentials*
+*private_key*
+*apikey*
+*api_key*
+!**/test_*.py
+
+# Databases & SQLite journal files
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Private local case data, uploads, exports & statement files
+/data/
+/vault/
+/uploads/
+/exports/
+/reports/
+/statements/
+/private/
+*statement*
+*.pdf
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.docx
+*.evtx
+
+# Keep sample test fixture trackable
+!sample_data/
+!sample_data/**
+
+# OS & local logs
+.DS_Store
+Thumbs.db
+*.log

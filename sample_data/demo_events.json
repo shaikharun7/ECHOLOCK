@@ -1,0 +1,42 @@
+[
+  {
+    "datetime": "2026-12-09T22:10:00Z",
+    "source": "Security.evtx",
+    "username": "jdoe",
+    "host": "FIN-WS01",
+    "action": "logon",
+    "message": "Successful interactive logon from 10.0.4.18"
+  },
+  {
+    "datetime": "2026-12-09 22:14:12",
+    "source": "PowerShell",
+    "username": "jdoe",
+    "host": "FIN-WS01",
+    "action": "process_create",
+    "message": "powershell.exe -ep bypass -encodedcommand SQBFAFgA from 10.0.4.18"
+  },
+  {
+    "datetime": "2026-12-09 22:14:12",
+    "source": "PowerShell",
+    "username": "jdoe",
+    "host": "FIN-WS01",
+    "action": "process_create",
+    "message": "powershell.exe -ep bypass -encodedcommand SQBFAFgA from 10.0.4.18"
+  },
+  {
+    "datetime": "2026-12-09T22:18:45+05:30",
+    "source": "Sysmon",
+    "username": "SYSTEM",
+    "host": "FIN-WS01",
+    "action": "process_access",
+    "message": "procdump.exe accessed lsass.exe memory"
+  },
+  {
+    "datetime": "not-a-valid-date",
+    "source": "Security.evtx",
+    "username": "jdoe",
+    "host": "FIN-WS01",
+    "action": "audit",
+    "message": "wevtutil cl Security executed to clear event logs"
+  }
+]

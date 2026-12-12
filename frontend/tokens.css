@@ -1,0 +1,259 @@
+/* ECHOLOCK | Tactile Forensic Glass — Design Tokens & Utility Surfaces */
+
+:root {
+  /* Deep Slate-Obsidian Canvas & Frosted Translucent Glass Layers */
+  --bg-canvas: #090d16;
+  --bg-glass-rail: rgba(14, 19, 31, 0.72);
+  --bg-glass-card: rgba(18, 25, 40, 0.66);
+  --bg-glass-elevated: rgba(25, 34, 54, 0.76);
+  --bg-glass-overlay: rgba(15, 21, 34, 0.88);
+  --bg-recessed: rgba(7, 10, 18, 0.78);
+  --bg-plaque: linear-gradient(180deg, rgba(42, 52, 71, 0.76) 0%, rgba(20, 27, 41, 0.88) 100%);
+
+  /* Specular 1px Glass Borders (Catch light top/left, soften bottom/right) */
+  --glass-border-tl: rgba(255, 255, 255, 0.18);
+  --glass-border-br: rgba(255, 255, 255, 0.05);
+  --seam-divider: rgba(255, 255, 255, 0.10);
+  --seam-shadow: rgba(0, 0, 0, 0.45);
+
+  /* Typography */
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --text-primary: #f3f5f8;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Tactile Machined Accents */
+  --accent-primary: #60a5fa;
+  --accent-strong: #93c5fd;
+  --btn-primary-grad: linear-gradient(180deg, #4b83c3 0%, #2e5d96 100%);
+  --btn-secondary-grad: linear-gradient(180deg, rgba(44, 54, 74, 0.88) 0%, rgba(26, 33, 47, 0.92) 100%);
+
+  /* Physical LED Indicators (Emerald, Amber, Crimson) */
+  --led-ok: #10b981;
+  --led-ok-glow: rgba(16, 185, 129, 0.52);
+  --ok-bg: rgba(16, 185, 129, 0.12);
+  --ok-border: rgba(16, 185, 129, 0.34);
+
+  --led-warn: #f59e0b;
+  --led-warn-glow: rgba(245, 158, 11, 0.50);
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.34);
+
+  --led-danger: #ef4444;
+  --led-danger-glow: rgba(239, 68, 68, 0.55);
+  --danger-bg: rgba(239, 68, 68, 0.13);
+  --danger-border: rgba(239, 68, 68, 0.35);
+
+  --led-neutral: #94a3b8;
+  --neutral-bg: rgba(148, 163, 184, 0.12);
+  --neutral-border: rgba(255, 255, 255, 0.14);
+
+  /* Strict 8px Spacing Grid */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Frosted Blur & Layered Skeuomorphic Shadows */
+  --glass-blur: blur(16px) saturate(140%);
+  --shadow-glass:
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    0 16px 36px rgba(0, 0, 0, 0.32);
+  --shadow-glass-hover:
+    0 8px 18px rgba(0, 0, 0, 0.36),
+    0 20px 42px rgba(0, 0, 0, 0.38);
+  --shadow-primary-btn:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.48),
+    0 1px 0 rgba(0, 0, 0, 0.35);
+  --shadow-secondary-btn:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 4px rgba(0, 0, 0, 0.42);
+  --shadow-pressed:
+    inset 0 2px 4px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-recessed:
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.10);
+
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-ui: 180ms;
+}
+
+/* Frosted Glass Utility Layer */
+.glass-panel {
+  background: var(--bg-glass-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--glass-border-tl);
+  border-left: 1px solid var(--glass-border-tl);
+  border-bottom: 1px solid var(--glass-border-br);
+  border-right: 1px solid var(--glass-border-br);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Recessed / Debossed Input Utility */
+.recessed-field {
+  background: var(--bg-recessed);
+  border-top: 1px solid rgba(0, 0, 0, 0.55);
+  border-left: 1px solid rgba(0, 0, 0, 0.50);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-recessed);
+}
+
+/* Physical Glowing LED Dots */
+.hw-led,
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85) 0%, var(--led-color, var(--led-neutral)) 62%);
+  box-shadow:
+    inset 0 0.5px 1px rgba(0, 0, 0, 0.60),
+    0 0 0 1.5px rgba(0, 0, 0, 0.50),
+    0 0 8px var(--led-glow, transparent);
+}
+
+.hw-led.ok,
+.hw-led.online,
+.status-dot.online {
+  --led-color: var(--led-ok);
+  --led-glow: var(--led-ok-glow);
+}
+
+.hw-led.warn,
+.hw-led.local,
+.status-dot.local {
+  --led-color: var(--led-warn);
+  --led-glow: var(--led-warn-glow);
+}
+
+.hw-led.fail,
+.hw-led.offline,
+.status-dot.offline {
+  --led-color: var(--led-danger);
+  --led-glow: var(--led-danger-glow);
+}
+
+/* Digital Seal (SHA-256) Precision-Machined Security Plaque */
+.sha-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-plaque);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+  border-right: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  max-width: 100%;
+}
+
+.sha-plaque-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.sha-plaque-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--btn-secondary-grad);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.50);
+  border-right: 1px solid rgba(0, 0, 0, 0.40);
+  box-shadow: var(--shadow-secondary-btn);
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--dur-ui) var(--ease-tactile),
+    box-shadow var(--dur-ui) var(--ease-tactile),
+    color var(--dur-ui) var(--ease-tactile);
+}
+
+.sha-plaque-copy:hover {
+  color: #ffffff;
+}
+
+.sha-plaque-copy:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-pressed);
+}
+
+/* Tactile Engraved MITRE Technique Pill */
+.mitre-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #dbeafe;
+  background: rgba(11, 16, 28, 0.85);
+  border-top: 1px solid rgba(0, 0, 0, 0.55);
+  border-left: 1px solid rgba(0, 0, 0, 0.50);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+
+/* Layered Frosted MITRE Alert Card */
+.mitre-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+}
+
+.mitre-alert-card {
+  background: rgba(23, 31, 49, 0.72);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+  border-right: 1px solid rgba(0, 0, 0, 0.30);
+  border-radius: var(--radius-md);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-glass);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  transition: transform var(--dur-ui) var(--ease-tactile),
+    box-shadow var(--dur-ui) var(--ease-tactile),
+    border-color var(--dur-ui) var(--ease-tactile);
+}
+
+.mitre-alert-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glass-hover);
+  border-top-color: rgba(255, 255, 255, 0.24);
+}
